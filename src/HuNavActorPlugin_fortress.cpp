@@ -27,6 +27,7 @@
 
 #include <hunav_gazebo_fortress_wrapper/HuNavActorPlugin_fortress.h>
 #include <gz/plugin/Register.hh>
+#include <gz/math/Angle.hh>
 #include <gz/plugin/RegisterMore.hh>
 #include <gz/sim/Events.hh>
 #include <gz/sim/EntityComponentManager.hh>
@@ -75,19 +76,19 @@ void HuNavActorPluginIGN::Configure(const gz::sim::Entity& _entity, const std::s
 
   // Print the number of entities in the world
   auto size = _ecm.EntityCount();
-  ignmsg << "Number of entities: " << size << std::endl;
-  ignmsg << "Number of this entity: " << _entity << std::endl;
+  gzmsg << "Number of entities: " << size << std::endl;
+  gzmsg << "Number of this entity: " << _entity << std::endl;
 
 
   // auto entity_table = _ecm.EntityByComponents(gz::sim::components::Name("table2"));
-  // ignmsg << "'table2' entity: " << entity_table << std::endl;
+  // gzmsg << "'table2' entity: " << entity_table << std::endl;
 
   // Comprobar si la entidad tiene un nombre
   auto nameComp = _ecm.Component<gz::sim::components::Name>(_entity);
   if (nameComp)
   {
     //std::cout << "Plugin cargado en la entidad: " << nameComp->Data() << std::endl;
-    ignmsg << "Plugin cargado en la entidad: " << nameComp->Data() << std::endl;
+    gzmsg << "Plugin cargado en la entidad: " << nameComp->Data() << std::endl;
     actorName_ = nameComp->Data();
   }
 
@@ -114,7 +115,7 @@ void HuNavActorPluginIGN::Configure(const gz::sim::Entity& _entity, const std::s
   {
     waitForGoal_ = false;
     //RCLCPP_INFO(this->rosnode_->get_logger(), "PARAMETER USE_NAVGOAL_TO_START IS NOT IN THE WORLD FILE!!");
-    ignwarn << "PARAMETER USE_NAVGOAL_TO_START IS NOT IN THE WORLD FILE!!" << std::endl;
+    gzwarn << "PARAMETER USE_NAVGOAL_TO_START IS NOT IN THE WORLD FILE!!" << std::endl;
   }
 
   if (waitForGoal_)
@@ -138,7 +139,7 @@ void HuNavActorPluginIGN::Configure(const gz::sim::Entity& _entity, const std::s
     {
       ignoreModels_.push_back(modelElem->Get<std::string>());
       //RCLCPP_INFO(this->rosnode_->get_logger(), "Ignoring model: %s", (modelElem->Get<std::string>()).c_str());
-      ignmsg << "Ignoring model: " << (modelElem->Get<std::string>()) << std::endl;
+      gzmsg << "Ignoring model: " << (modelElem->Get<std::string>()) << std::endl;
       modelElem = modelElem->GetNextElement("model");
     }
   }
@@ -156,12 +157,12 @@ void HuNavActorPluginIGN::Configure(const gz::sim::Entity& _entity, const std::s
     update_rate_secs_ = 0.0;
   }
   //RCLCPP_INFO(this->rosnode_->get_logger(), "update_rate: %.2f, secs:%.4f", update_rate, update_rate_secs_);
-  ignmsg << "update_rate: " << update_rate << ", secs: " << update_rate_secs_ << std::endl;
+  gzmsg << "update_rate: " << update_rate << ", secs: " << update_rate_secs_ << std::endl;
 
   // Show all the entities in the world
   _ecm.Each<gz::sim::components::Name>([&](const gz::sim::Entity& _entity, const gz::sim::components::Name* _name)
   {
-    ignmsg << "Entity: " << _entity << " Name: " << _name->Data() << std::endl;
+    gzmsg << "Entity: " << _entity << " Name: " << _name->Data() << std::endl;
     return true;
   });
 
@@ -189,7 +190,7 @@ void HuNavActorPluginIGN::Configure(const gz::sim::Entity& _entity, const std::s
   catch (const std::exception& e)
   {
     RCLCPP_ERROR(this->rosnode_->get_logger(), "Error initializing agents: %s. Exiting...", e.what());
-    ignerr << "Error initializing agents. Exiting..." << std::endl;
+    gzerr << "Error initializing agents. Exiting..." << std::endl;
     rclcpp::shutdown();
     return;
   }
@@ -201,11 +202,11 @@ void HuNavActorPluginIGN::Configure(const gz::sim::Entity& _entity, const std::s
   catch (const std::exception& e)
   {
     RCLCPP_ERROR(this->rosnode_->get_logger(), "Error handling obstacles: %s. Exiting...", e.what());
-    ignerr << "Error handling obstacles: " << e.what() << ". Exiting..." << std::endl;
+    gzerr << "Error handling obstacles: " << e.what() << ". Exiting..." << std::endl;
     rclcpp::shutdown();
     return;
   }
-  ignmsg << "Plugin HuNavPluginIGN configured!!!!!!!!!!!!!!!" << std::endl;
+  gzmsg << "Plugin HuNavPluginIGN configured!!!!!!!!!!!!!!!" << std::endl;
 }
 
 
@@ -220,16 +221,16 @@ void HuNavActorPluginIGN::Configure(const gz::sim::Entity& _entity, const std::s
 void HuNavActorPluginIGN::initializeRobot(gz::sim::EntityComponentManager& _ecm)
 {
   //RCLCPP_INFO(this->rosnode_->get_logger(), "Initializing robot...");
-  ignmsg << "Initializing robot..." << std::endl;
+  gzmsg << "Initializing robot..." << std::endl;
 
   robotEntity_ = _ecm.EntityByComponents(gz::sim::components::Name(robotName_));
   if(robotEntity_) {
     //RCLCPP_INFO_STREAM(this->rosnode_->get_logger(), "Robot " << robotName_ << " found!" << std::endl);
-    ignmsg << "Robot " << robotName_ << " found!" << std::endl;
+    gzmsg << "Robot " << robotName_ << " found!" << std::endl;
   }
   else {
     //RCLCPP_ERROR(this->rosnode_->get_logger(), "Robot model %s not found (yet)!!!!", robotName_.c_str());
-    ignwarn << "Robot model " << robotName_ << " not found (yet)!!!!" << std::endl;
+    gzwarn << "Robot model " << robotName_ << " not found (yet)!!!!" << std::endl;
     throw std::runtime_error("Error initializing agents. Robot model not found. Exiting...");
   }
 
@@ -260,7 +261,7 @@ void HuNavActorPluginIGN::initializeRobot(gz::sim::EntityComponentManager& _ecm)
   robotAgent_.angular_vel = 0.0; //angvel.Z();
   initRobotAgent_ = robotAgent_;
   //RCLCPP_INFO_STREAM(this->rosnode_->get_logger(), "Robot pos x: " << robotAgent_.position.position.x << ", y: " << robotAgent_.position.position.y << ", vel: " << robotAgent_.linear_vel);
-  //ignmsg << "Robot pos x: " << robotAgent_.position.position.x << ", y: " << robotAgent_.position.position.y << std::endl; // << ", vel: " << robotAgent_.linear_vel << std::endl;
+  //gzmsg << "Robot pos x: " << robotAgent_.position.position.x << ", y: " << robotAgent_.position.position.y << std::endl; // << ", vel: " << robotAgent_.linear_vel << std::endl;
 }
 
 
@@ -274,7 +275,7 @@ void HuNavActorPluginIGN::initializeRobot(gz::sim::EntityComponentManager& _ecm)
 void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm)
 {
   //RCLCPP_INFO(rosnode->get_logger(), "Initializing agents...");
-  ignmsg << "Initializing agents..." << std::endl;
+  gzmsg << "Initializing agents..." << std::endl;
 
   // initiate the robot state
   try
@@ -284,7 +285,7 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
   catch (const std::exception& e)
   {
     RCLCPP_ERROR(this->rosnode_->get_logger(), "Error initializing robot. Exiting...");
-    //ignerr << "Error initializing robot. Exiting..." << std::endl;
+    //gzerr << "Error initializing robot. Exiting..." << std::endl;
     //rclcpp::shutdown();
     return;
   }
@@ -294,7 +295,7 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
   // {
   //   sdf::Actor actor = _actor->Data();
   //   std::string name = actor.Name();
-  //   ignmsg << "Entity actor: " << _entity << std::endl; // << " Actor: " << actor.Name  << std::endl; 
+  //   gzmsg << "Entity actor: " << _entity << std::endl; // << " Actor: " << actor.Name  << std::endl; 
   //   actorEntities_[name] = _entity;
   //   return true;
   // });
@@ -335,7 +336,7 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
       // {
       //   humanAgent_ = agent;
       //   auto pose = worldPose(actorEntity_, _ecm);
-      //   // ignition::math::Vector3d pos = model->WorldPose().Pos();
+      //   // gz::math::Vector3d pos = model->WorldPose().Pos();
       //   // // The front (x axis) of the actors in Gazebo is
       //   // // looking to the person left, we rotate it
       //   double yaw = normalizeAngle(pose.Rot().Yaw() - M_PI_2);
@@ -359,7 +360,7 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
       auto agentEntity = _ecm.EntityByComponents(gz::sim::components::Name(agent.name));
       if(!agentEntity) {
         //RCLCPP_ERROR(rosnode->get_logger(), "Pedestrian model '%s' not found!!!!", agent.name.c_str());
-        ignerr << "ERROR: Pedestrian model " << agent.name << " not found!" << std::endl;
+        gzerr << "ERROR: Pedestrian model " << agent.name << " not found!" << std::endl;
         // std::ostringstream oss;
         // oss << "ERROR: Pedestrian model " << agent.name << " not found!" << std::endl;
         // throw std::runtime_error(oss.str());
@@ -373,7 +374,7 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
       // if (!actor)
       // {
       //   RCLCPP_ERROR(rosnode_->get_logger(), "Pedestrian model '%s' not found!!!!", agent.name.c_str());
-      //   ignerr << "ERROR: could get the actor from its entity (" << agentEntity << "). Shutting down ROS node" << std::endl;
+      //   gzerr << "ERROR: could get the actor from its entity (" << agentEntity << "). Shutting down ROS node" << std::endl;
       //   std::ostringstream oss;
       //   oss << "ERROR: could not get the actor from its entity (" << agentEntity << ")." << std::endl;
       //   throw std::runtime_error(oss.str());
@@ -382,18 +383,18 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
       // // ---- update Gazebo models ----------
       // //gazebo::physics::ActorPtr actor = boost::dynamic_pointer_cast<gazebo::physics::Actor>(model);
 
-      // // ignition::math::Pose3d actorPose = actor->WorldPose();
+      // // gz::math::Pose3d actorPose = actor->WorldPose();
       // // double yaw = normalizeAngle(agent.yaw + M_PI_2);
-      // // auto entity_lin_vel = gazebo_ros::Convert<ignition::math::Vector3d>(agent.velocity.linear);
-      // // auto entity_ang_vel = gazebo_ros::Convert<ignition::math::Vector3d>(agent.velocity.angular);
+      // // auto entity_lin_vel = gazebo_ros::Convert<gz::math::Vector3d>(agent.velocity.linear);
+      // // auto entity_ang_vel = gazebo_ros::Convert<gz::math::Vector3d>(agent.velocity.angular);
       // // actorPose.Pos().X(agent.position.position.x);
       // // actorPose.Pos().Y(agent.position.position.y);
-      // // actorPose.Rot() = ignition::math::Quaterniond(1.5707, 0, yaw);
+      // // actorPose.Rot() = gz::math::Quaterniond(1.5707, 0, yaw);
       // // model->SetWorldPose(actorPose);
       // // //-----------------------------------
 
       // auto pose = worldPose(agentEntity, _ecm);
-      // // ignition::math::Vector3d pos = model->WorldPose().Pos();
+      // // gz::math::Vector3d pos = model->WorldPose().Pos();
       // // // The front (x axis) of the actors in Gazebo is
       // // // looking to the person left, we rotate it
       // double yaw = normalizeAngle(pose.Rot().Yaw() - M_PI_2);
@@ -403,12 +404,12 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
       // myQuaternion.setRPY(0, 0, yaw);
       // ag.position.orientation = tf2::toMsg(myQuaternion);
       // ag.yaw = yaw;
-      // // ignition::math::Vector3d linvel = model->WorldLinearVel();
+      // // gz::math::Vector3d linvel = model->WorldLinearVel();
       // ag.desired_velocity = agent.desired_velocity;
       // ag.velocity.linear.x = 0.0; //linvel.X();
       // ag.velocity.linear.y = 0.0; //linvel.Y();
       // ag.linear_vel = 0.0; //linvel.Length();
-      // // ignition::math::Vector3d angvel = model->WorldAngularVel();
+      // // gz::math::Vector3d angvel = model->WorldAngularVel();
       // ag.velocity.angular.z = 0.0;  //angvel.Z();
       // ag.angular_vel = 0.0; // angvel.Z();
 
@@ -430,12 +431,12 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
     auto actorComp = _ecm.Component<gz::sim::components::Actor>(entity);
     if (!actorComp)
     {
-      ignerr << "Entity [" << entity << "] is not an actor." << std::endl;
+      gzerr << "Entity [" << entity << "] is not an actor." << std::endl;
       return;
     }
     if (actorComp->Data().AnimationCount() < 1)
     {
-      ignerr << "Actor [" << actorComp->Data().Name()  << "] SDF doesn't have any animations." << std::endl;
+      gzerr << "Actor [" << actorComp->Data().Name()  << "] SDF doesn't have any animations." << std::endl;
       return;
     }
     // set the animation "no_active" to all the actors at the begining
@@ -489,9 +490,9 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
   //     //auto animSpeed = actor.AnimationSpeed(_ecm);
   //     auto animTime = actor.AnimationTime(_ecm);
   //     if(actorName)
-  //       ignmsg << "Actor name: " << actorName.value() << std::endl; // ", Time: " << animTime.value() << std::endl;
+  //       gzmsg << "Actor name: " << actorName.value() << std::endl; // ", Time: " << animTime.value() << std::endl;
   //     if(animName)
-  //       ignmsg << "Animation name: " << animName.value() << std::endl;
+  //       gzmsg << "Animation name: " << animName.value() << std::endl;
   //     // // Create an instance of AnimationUpdateData
   //     // gz::sim::components::AnimationUpdateData animationUpdateData;
   //     // // Set the desired animation parameters
@@ -512,7 +513,7 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
   //   }
   //   else
   //   {
-  //     ignerr << "InitAgent " << ped.name << ". Actor entity does not have an Actor component" << std::endl;
+  //     gzerr << "InitAgent " << ped.name << ". Actor entity does not have an Actor component" << std::endl;
   //   }
 
 
@@ -565,8 +566,8 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
 //   for (const auto& p : pedestrians_)
 //   {
 //     double minDist = 10000.0;
-//     ignition::math::Vector3d closest_obstacle;
-//     // ignition::math::Vector3d closest_obs2;
+//     gz::math::Vector3d closest_obstacle;
+//     // gz::math::Vector3d closest_obs2;
 //     pedestrians_[p.first].closest_obs.clear();
 
 //     auto actor_name = _ecm.Component<gz::sim::components::Name>(p.first);
@@ -577,8 +578,8 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
 //       actor_pose.Pos() - actor_size / 2,
 //       actor_pose.Pos() + actor_size / 2
 //     );
-//     //ignmsg << std::endl << "Checking obstacles entities for Actor " << p.first << ", name: " << actor_name->Data() << std::endl;
-//     //ignmsg << "Actor pose: " << actor_pose << std::endl;
+//     //gzmsg << std::endl << "Checking obstacles entities for Actor " << p.first << ", name: " << actor_name->Data() << std::endl;
+//     //gzmsg << "Actor pose: " << actor_pose << std::endl;
 
 //     // for each actor, iterate over all the models in the world
 //     std::unordered_map<gz::sim::Entity, gz::math::Pose3d> obs_entities;
@@ -599,10 +600,10 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
 //       auto obs_name = _ecm.Component<gz::sim::components::Name>(obs_enty);
 //       //gz::math::Vector3d offset = obs_pose.Pos() - actor_pose.Pos();
 //       //double modelDist = offset.Length();
-//       // ignmsg << std::endl;
-//       // ignmsg << "Entity: " << obs_name->Data() << " Pose: " << obs_pose.Pos() << std::endl;
-//       // ignmsg << "Actor: " << actor_name->Data() << " Pose: " << actor_pose.Pos() << std::endl; //pose->Data() is a gz::math::Pose3d
-//       // ignmsg << "Distance between " << obs_name->Data() << " and actor " << actor_name->Data() << " is " << modelDist << " m" << std::endl;
+//       // gzmsg << std::endl;
+//       // gzmsg << "Entity: " << obs_name->Data() << " Pose: " << obs_pose.Pos() << std::endl;
+//       // gzmsg << "Actor: " << actor_name->Data() << " Pose: " << actor_pose.Pos() << std::endl; //pose->Data() is a gz::math::Pose3d
+//       // gzmsg << "Distance between " << obs_name->Data() << " and actor " << actor_name->Data() << " is " << modelDist << " m" << std::endl;
       
 //       // ALIGNEDBOXES CAN NOT BE ACCESSED
 //       // auto act_alignedBox = _ecm.Component<gz::sim::components::AxisAlignedBox>(obs_enty);
@@ -642,7 +643,7 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
 //         }
 //         else
 //         {
-//           ignmsg << "Entity " << obs_name->Data() << " has an unknown geometry" << std::endl;
+//           gzmsg << "Entity " << obs_name->Data() << " has an unknown geometry" << std::endl;
 //           continue;
 //         }
         
@@ -651,19 +652,19 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
 //         // Compute the closest point on the bounding box to the actor
 //         auto closest_point = ClosestPointOnBox(actor_pose.Pos(), obs_bb);
 //         double distance = (closest_point - actor_pose.Pos()).Length();
-//         // ignmsg << "Distance to the obstacle: " << distance << " m" << std::endl;
+//         // gzmsg << "Distance to the obstacle: " << distance << " m" << std::endl;
 //         if(distance < minDist)
 //         {
 //           minDist = distance;
 //           closest_obstacle = closest_point;
-//           //ignmsg << "Closest point on bounding box: " << closest_obstacle << std::endl;
+//           //gzmsg << "Closest point on bounding box: " << closest_obstacle << std::endl;
 //         }
 //       }
 //       else 
 //       {
 //         // if the entity has no geometry component, we can just use the center position
 //         // and we build a default small bounding box around it.  
-//         //ignmsg << "Entity " << obs_name->Data() << " has no Geometry component" << std::endl;
+//         //gzmsg << "Entity " << obs_name->Data() << " has no Geometry component" << std::endl;
 //         auto default_size = gz::math::Vector3d(0.35, 0.35, 1.0);
 //         gz::math::AxisAlignedBox obs_bb = gz::math::AxisAlignedBox(
 //           obs_pose.Pos() - default_size / 2,
@@ -674,12 +675,12 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
 //         // Compute the closest point on the bounding box to the actor
 //         auto closest_point = ClosestPointOnBox(actor_pose.Pos(), obs_bb);
 //         double distance = (closest_point - actor_pose.Pos()).Length();
-//         //ignmsg << "Distance to the obstacle: " << distance << " m" << std::endl;
+//         //gzmsg << "Distance to the obstacle: " << distance << " m" << std::endl;
 //         if(distance < minDist)
 //         {
 //           minDist = distance;
 //           closest_obstacle = closest_point;
-//           //ignmsg << "Closest point on bounding box: " << closest_obstacle << std::endl;
+//           //gzmsg << "Closest point on bounding box: " << closest_obstacle << std::endl;
 //         }
 //       }
 //     }
@@ -707,7 +708,7 @@ void HuNavActorPluginIGN::getHumanObstacles(const gz::sim::EntityComponentManage
   
   double minDist = 10000.0;
   gz::math::Vector3d closest_obstacle;
-  // ignition::math::Vector3d closest_obs2;
+  // gz::math::Vector3d closest_obs2;
   humanAgent_.closest_obs.clear();
 
   gz::math::Pose3d actor_pose = worldPose(actorEntity_, _ecm);
@@ -716,8 +717,8 @@ void HuNavActorPluginIGN::getHumanObstacles(const gz::sim::EntityComponentManage
     actor_pose.Pos() - actor_size / 2,
     actor_pose.Pos() + actor_size / 2
   );
-  //ignmsg << std::endl << "Checking obstacles entities for Actor " << p.first << ", name: " << actor_name->Data() << std::endl;
-  //ignmsg << "Actor pose: " << actor_pose << std::endl;
+  //gzmsg << std::endl << "Checking obstacles entities for Actor " << p.first << ", name: " << actor_name->Data() << std::endl;
+  //gzmsg << "Actor pose: " << actor_pose << std::endl;
 
   // for each actor, iterate over all the models in the world
   std::unordered_map<gz::sim::Entity, gz::math::Pose3d> obs_entities;
@@ -738,10 +739,10 @@ void HuNavActorPluginIGN::getHumanObstacles(const gz::sim::EntityComponentManage
     auto obs_name = _ecm.Component<gz::sim::components::Name>(obs_enty);
     //gz::math::Vector3d offset = obs_pose.Pos() - actor_pose.Pos();
     //double modelDist = offset.Length();
-    // ignmsg << std::endl;
-    // ignmsg << "Entity: " << obs_name->Data() << " Pose: " << obs_pose.Pos() << std::endl;
-    // ignmsg << "Actor: " << actor_name->Data() << " Pose: " << actor_pose.Pos() << std::endl; //pose->Data() is a gz::math::Pose3d
-    // ignmsg << "Distance between " << obs_name->Data() << " and actor " << actor_name->Data() << " is " << modelDist << " m" << std::endl;
+    // gzmsg << std::endl;
+    // gzmsg << "Entity: " << obs_name->Data() << " Pose: " << obs_pose.Pos() << std::endl;
+    // gzmsg << "Actor: " << actor_name->Data() << " Pose: " << actor_pose.Pos() << std::endl; //pose->Data() is a gz::math::Pose3d
+    // gzmsg << "Distance between " << obs_name->Data() << " and actor " << actor_name->Data() << " is " << modelDist << " m" << std::endl;
     
     // ALIGNEDBOXES CAN NOT BE ACCESSED
     // auto act_alignedBox = _ecm.Component<gz::sim::components::AxisAlignedBox>(obs_enty);
@@ -781,7 +782,7 @@ void HuNavActorPluginIGN::getHumanObstacles(const gz::sim::EntityComponentManage
       }
       else
       {
-        ignmsg << "Entity " << obs_name->Data() << " has an unknown geometry" << std::endl;
+        gzmsg << "Entity " << obs_name->Data() << " has an unknown geometry" << std::endl;
         continue;
       }
       
@@ -790,19 +791,19 @@ void HuNavActorPluginIGN::getHumanObstacles(const gz::sim::EntityComponentManage
       // Compute the closest point on the bounding box to the actor
       auto closest_point = ClosestPointOnBox(actor_pose.Pos(), obs_bb);
       double distance = (closest_point - actor_pose.Pos()).Length();
-      // ignmsg << "Distance to the obstacle: " << distance << " m" << std::endl;
+      // gzmsg << "Distance to the obstacle: " << distance << " m" << std::endl;
       if(distance < minDist)
       {
         minDist = distance;
         closest_obstacle = closest_point;
-        //ignmsg << "Closest point on bounding box: " << closest_obstacle << std::endl;
+        //gzmsg << "Closest point on bounding box: " << closest_obstacle << std::endl;
       }
     }
     else 
     {
       // if the entity has no geometry component, we can just use the center position
       // and we build a default small bounding box around it.  
-      //ignmsg << "Entity " << obs_name->Data() << " has no Geometry component" << std::endl;
+      //gzmsg << "Entity " << obs_name->Data() << " has no Geometry component" << std::endl;
       auto default_size = gz::math::Vector3d(0.35, 0.35, 1.0);
       gz::math::AxisAlignedBox obs_bb = gz::math::AxisAlignedBox(
         obs_pose.Pos() - default_size / 2,
@@ -813,12 +814,12 @@ void HuNavActorPluginIGN::getHumanObstacles(const gz::sim::EntityComponentManage
       // Compute the closest point on the bounding box to the actor
       auto closest_point = ClosestPointOnBox(actor_pose.Pos(), obs_bb);
       double distance = (closest_point - actor_pose.Pos()).Length();
-      //ignmsg << "Distance to the obstacle: " << distance << " m" << std::endl;
+      //gzmsg << "Distance to the obstacle: " << distance << " m" << std::endl;
       if(distance < minDist)
       {
         minDist = distance;
         closest_obstacle = closest_point;
-        //ignmsg << "Closest point on bounding box: " << closest_obstacle << std::endl;
+        //gzmsg << "Closest point on bounding box: " << closest_obstacle << std::endl;
       }
     }
   }
@@ -921,7 +922,7 @@ bool HuNavActorPluginIGN::getPedestrianStates(const gz::sim::EntityComponentMana
     gz::math::Pose3d pose = worldPose(pedEntity, _ecm);
 
     double yaw = normalizeAngle(pose.Rot().Yaw() - M_PI_2);
-    ignition::math::Vector3d pos = pose.Pos();
+    gz::math::Vector3d pos = pose.Pos();
 
     // Actors in Gazebo (specifically those that move using animations) do not have real physical dynamics 
     // like normal models. This means they do not automatically generate linear and angular velocity values 
@@ -1144,7 +1145,7 @@ void HuNavActorPluginIGN::computeAngularVel(gz::math::Pose3d& prevPose, const gz
 //     if(!entity)
 //     {
 //       RCLCPP_ERROR(rosnode_->get_logger(), "Pedestrian model '%s' not found!!!!", a.name.c_str());
-//       ignerr << "ERROR: Pedestrian model " << a.name << " not found! Shutting down ROS node" << std::endl;
+//       gzerr << "ERROR: Pedestrian model " << a.name << " not found! Shutting down ROS node" << std::endl;
 //       //std::ostringstream oss;
 //       //oss << "ERROR: Pedestrian model " << a.name << " not found!" << std::endl;
 //       //throw std::runtime_error(oss.str());
@@ -1158,7 +1159,7 @@ void HuNavActorPluginIGN::computeAngularVel(gz::math::Pose3d& prevPose, const gz
 //     double yaw = normalizeAngle(a.yaw + M_PI_2);
 //     double currAngle = actorPose.Rot().Yaw();
 //     double diff = normalizeAngle(yaw - currAngle);
-//     if (std::fabs(diff) > IGN_DTOR(10))
+//     if (std::fabs(diff) > GZ_DTOR(10))
 //     {
 //       yaw = normalizeAngle(currAngle + (diff * 0.1));  // 0.01, 0.005
 //     }
@@ -1166,7 +1167,7 @@ void HuNavActorPluginIGN::computeAngularVel(gz::math::Pose3d& prevPose, const gz
 //     // set the pose of the actor
 //     actorPose.Pos().X(a.position.position.x);
 //     actorPose.Pos().Y(a.position.position.y);
-//     actorPose.Rot() = ignition::math::Quaterniond(1.5707, 0, yaw);
+//     actorPose.Rot() = gz::math::Quaterniond(1.5707, 0, yaw);
 
 //     //auto model = gz::sim::Model(entity);
 //     //model.SetWorldPoseCmd(_ecm, actorPose);
@@ -1387,7 +1388,7 @@ void HuNavActorPluginIGN::updateGazeboHuman(gz::sim::EntityComponentManager& _ec
   double yaw = normalizeAngle(_agent.yaw + M_PI_2);
   double currAngle = actorPose.Rot().Yaw();
   double diff = normalizeAngle(yaw - currAngle);
-  if (std::fabs(diff) > IGN_DTOR(10))
+  if (std::fabs(diff) > GZ_DTOR(10))
   {
     yaw = normalizeAngle(currAngle + (diff * 0.1));  // 0.01, 0.005
   }
@@ -1395,7 +1396,7 @@ void HuNavActorPluginIGN::updateGazeboHuman(gz::sim::EntityComponentManager& _ec
   // set the pose of the actor
   actorPose.Pos().X(_agent.position.position.x);
   actorPose.Pos().Y(_agent.position.position.y);
-  actorPose.Rot() = ignition::math::Quaterniond(1.5707, 0, yaw);
+  actorPose.Rot() = gz::math::Quaterniond(1.5707, 0, yaw);
 
   //auto model = gz::sim::Model(entity);
   //model.SetWorldPoseCmd(_ecm, actorPose);
@@ -1535,11 +1536,11 @@ void HuNavActorPluginIGN::PreUpdate(const gz::sim::UpdateInfo& _info, gz::sim::E
   //(void)_ecm;
   // std::string st;
   // auto pose = _ecm.Component<gz::sim::components::Pose>(actorEntity_)->Data();
-  // //ignmsg << "Actor pose: " << pose << std::endl;
+  // //gzmsg << "Actor pose: " << pose << std::endl;
   // _info.paused ? st = "Simulation paused": st = "Simulation running";
 
   // _info.simTime;
-  // //ignmsg << st << std::endl;
+  // //gzmsg << st << std::endl;
   // std_msgs::msg::String msg;
   // msg.data = st;
   // this->ros_test_pub_->publish(msg);
@@ -1562,21 +1563,21 @@ void HuNavActorPluginIGN::PreUpdate(const gz::sim::UpdateInfo& _info, gz::sim::E
   if(!getRobotState(_ecm))
   {
     RCLCPP_ERROR(this->rosnode_->get_logger(), "Failed to get robot state. Exiting...");
-    ignerr << "Failed to get robot state. Exiting..." << std::endl;
+    gzerr << "Failed to get robot state. Exiting..." << std::endl;
     rclcpp::shutdown();
     return;
   }
   if(!getPedestrianStates(_ecm))
   {
     RCLCPP_ERROR(this->rosnode_->get_logger(), "Failed to get pedestrian states. Exiting...");
-    ignerr << "Failed to get pedestrian states. Exiting..." << std::endl;
+    gzerr << "Failed to get pedestrian states. Exiting..." << std::endl;
     rclcpp::shutdown();
     return;
   }
   if(!getHumanState(_ecm))
   {
     RCLCPP_ERROR(this->rosnode_->get_logger(), "Failed to get human state. Exiting...");
-    ignerr << "Failed to get human state. Exiting..." << std::endl;
+    gzerr << "Failed to get human state. Exiting..." << std::endl;
     rclcpp::shutdown();
     return;
   }
@@ -1679,6 +1680,6 @@ void HuNavActorPluginIGN::PreUpdate(const gz::sim::UpdateInfo& _info, gz::sim::E
 
 
 
-IGNITION_ADD_PLUGIN(HuNavActorPluginIGN, gz::sim::System, HuNavActorPluginIGN::ISystemConfigure, HuNavActorPluginIGN::ISystemPreUpdate/*, HuNavPluginIGN::ISystemPostUpdate, HuNavPluginIGN::ISystemReset*/)
+GZ_ADD_PLUGIN(HuNavActorPluginIGN, gz::sim::System, HuNavActorPluginIGN::ISystemConfigure, HuNavActorPluginIGN::ISystemPreUpdate/*, HuNavPluginIGN::ISystemPostUpdate, HuNavPluginIGN::ISystemReset*/)
 
-IGNITION_ADD_PLUGIN_ALIAS(HuNavActorPluginIGN, "HuNavActorPluginIGN")
+GZ_ADD_PLUGIN_ALIAS(HuNavActorPluginIGN, "HuNavActorPluginIGN")
