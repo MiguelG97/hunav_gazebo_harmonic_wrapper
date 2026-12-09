@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
-project(hunav_gazebo_fortress_wrapper VERSION 1.0)
+project(hunav_gazebo_harmonic_wrapper VERSION 1.0)
 
 if(NOT CMAKE_CXX_STANDARD)
   set(CMAKE_CXX_STANDARD 17)
@@ -40,16 +40,16 @@ link_directories(
   ${TINYXML2_LIBRARY_DIRS}
 )
 
-# add_library(HuNavActorPluginIGN SHARED src/HuNavActorPlugin_fortress.cpp)
-# target_include_directories(HuNavActorPluginIGN PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+# add_library(HuNavActorPlugin SHARED src/HuNavActorPlugin_harmonic.cpp)
+# target_include_directories(HuNavActorPlugin PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 # $<INSTALL_INTERFACE:include>)
-# target_link_libraries(HuNavActorPluginIGN 
+# target_link_libraries(HuNavActorPlugin 
 #     ${TINYXML2_LIBRARY}
 #     #ignition-common${IGN_COMMON_VER}::ignition-common${IGN_COMMON_VER}
 #     ignition-plugin${IGN_PLUGIN_VER}::ignition-plugin${IGN_PLUGIN_VER}
 # )     
 
-# ament_target_dependencies(HuNavActorPluginIGN 
+# ament_target_dependencies(HuNavActorPlugin 
 #   rclcpp    
 #   ros_gz
 #   #gz-sim6
@@ -59,16 +59,16 @@ link_directories(
 # ) 
 
 
-add_library(HuNavSystemPluginIGN SHARED src/HuNavSystemPlugin_fortress.cpp)
-target_include_directories(HuNavSystemPluginIGN PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+add_library(HuNavSystemPlugin SHARED src/HuNavSystemPlugin_harmonic.cpp)
+target_include_directories(HuNavSystemPlugin PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
 $<INSTALL_INTERFACE:include>)
-target_link_libraries(HuNavSystemPluginIGN 
+target_link_libraries(HuNavSystemPlugin 
     ${TINYXML2_LIBRARY}
     gz-sim::core
     gz-plugin::register
 )     
 
-ament_target_dependencies(HuNavSystemPluginIGN 
+ament_target_dependencies(HuNavSystemPlugin 
   rclcpp    
   builtin_interfaces
   std_msgs
@@ -78,19 +78,19 @@ ament_target_dependencies(HuNavSystemPluginIGN
 ) 
 
 
-install(TARGETS HuNavSystemPluginIGN #HuNavActorPluginIGN 
+install(TARGETS HuNavSystemPlugin #HuNavActorPlugin 
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   #LIBRARY DESTINATION /usr/lib/x86_64-linux-gnu/ign-gazebo-6/plugins
   RUNTIME DESTINATION bin
 )
 
-# file(COPY TARGET HuNavPluginIGN
+# file(COPY TARGET HuNavSystemPlugin
 #   DESTINATION /usr/lib/x86_64-linux-gnu/ign-gazebo-6/plugins
 # )
 
-# # Instalar el plugin para Gazebo Fortress
-# install(TARGETS HuNavActorPluginIGN
+# # Instalar el plugin para Gazebo Harmonic
+# install(TARGETS HuNavActorPlugin
 #   ARCHIVE DESTINATION lib
 #   LIBRARY DESTINATION lib
 #   RUNTIME DESTINATION bin

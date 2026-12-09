@@ -1,6 +1,6 @@
 /***********************************************************************/
 /**                                                                    */
-/** HuNavActorPlugin_fortress.h                                        */
+/** HuNavSystemPlugin_harmonic.h                                       */
 /**                                                                    */
 /** Copyright (c) 2025, Service Robotics Lab (SRL).                    */
 /**                     http://robotics.upo.es                         */
@@ -17,6 +17,9 @@
 /**                                                                    */
 /***********************************************************************/
 
+//#ifndef GAZEBO_PLUGINS_HUNAVPLUGIN_HH_
+//#define GAZEBO_PLUGINS_HUNAVPLUGIN_HH_
+
 // C++
 #include <algorithm>
 #include <chrono>
@@ -30,8 +33,8 @@
 #include <gz/sim/System.hh>
 #include <gz/sim/Model.hh>
 #include <gz/sim/Util.hh>
-#include <gz/sim/Actor.hh>
-#include <gz/common/Console.hh>
+#include <gz/sim/World.hh>
+//#include <gz/sim/Actor.hh>
 #include <gz/sim/components/Name.hh>
 #include <gz/sim/components/Model.hh>
 #include <gz/sim/components/Actor.hh>
@@ -50,11 +53,13 @@
 #include <sdf/Box.hh>
 #include <sdf/Sphere.hh>
 #include <sdf/Cylinder.hh>
+#include <sdf/Actor.hh>
 #include <gz/transport/Node.hh>
-#include <gz/sim/World.hh>
 #include <gz/plugin/Register.hh>
 #include <gz/transport.hh>
 #include <gz/msgs.hh>
+#include <gz/common/Console.hh>
+#include <gz/common/Profiler.hh>
 
 // ROS
 #include "rclcpp/rclcpp.hpp"
@@ -62,10 +67,10 @@
 #include <builtin_interfaces/msg/time.hpp>
 #include "hunav_msgs/msg/agent.hpp"
 #include "hunav_msgs/msg/agents.hpp"
-//#include "hunav_msgs/srv/compute_agents.hpp"
+#include "hunav_msgs/srv/compute_agents.hpp"
 #include "hunav_msgs/srv/get_agents.hpp"
 #include "hunav_msgs/srv/reset_agents.hpp"
-#include "hunav_msgs/srv/move_agent.hpp"
+//#include "hunav_msgs/srv/move_agent.hpp"
 
 #include <tf2/LinearMath/Matrix3x3.h>
 #include <tf2/LinearMath/Quaternion.h>
@@ -73,9 +78,9 @@
 
 // namespace gazebo_ros {
 
-// class HuNavPluginPrivate;
 
-class HuNavActorPluginIGN : public gz::sim::System,
+
+class HuNavSystemPlugin : public gz::sim::System,
                     public gz::sim::ISystemConfigure,
                     public gz::sim::ISystemPreUpdate
                     /*public gz::sim::ISystemPostUpdate*/
@@ -83,10 +88,10 @@ class HuNavActorPluginIGN : public gz::sim::System,
 {
 public:
   /// \brief Constructor
-  HuNavActorPluginIGN();
+  HuNavSystemPlugin();
 
   /// \brief Destructor
-  ~HuNavActorPluginIGN() override;
+  ~HuNavSystemPlugin() override;
 
   /// \brief Configuración del plugin
   void Configure(const gz::sim::Entity& _entity, const std::shared_ptr<const sdf::Element>& _sdf,
@@ -109,16 +114,16 @@ private:
   /// Helper functions
   void initializeAgents(gz::sim::EntityComponentManager& _ecm);
   void initializeRobot(gz::sim::EntityComponentManager& _ecm);
-  //void getObstacles(const gz::sim::EntityComponentManager& _ecm);
-  void getHumanObstacles(const gz::sim::EntityComponentManager& _ecm);
-  bool getPedestrianStates(const gz::sim::EntityComponentManager& _ecm);
-  bool getHumanState(const gz::sim::EntityComponentManager& _ecm);
-  bool getRobotState(const gz::sim::EntityComponentManager& _ecm);
-  void updateGazeboHuman(gz::sim::EntityComponentManager& _ecm, const gz::sim::UpdateInfo& _info, const hunav_msgs::msg::Agent& _agent);
-  void updateGazeboHumans(gz::sim::EntityComponentManager& _ecm, const gz::sim::UpdateInfo& _info, const hunav_msgs::msg::Agents& _agents);
+  void getObstacles(const gz::sim::EntityComponentManager& _ecm);
+  bool getPedestrianStates(const gz::sim::EntityComponentManager& _ecm, double _dt);
+  bool getRobotState(const gz::sim::EntityComponentManager& _ecm, double _dt);
+  void updateGazeboPedestrians(gz::sim::EntityComponentManager& _ecm, const gz::sim::UpdateInfo& _info, const hunav_msgs::msg::Agents& _agents);
 
-  void computeLinearVel(gz::math::Pose3d& prevPose, const gz::math::Pose3d& currentPose, std::chrono::steady_clock::time_point& prevTime, gz::math::Vector3d& linearVelocity);
-  void computeAngularVel(gz::math::Pose3d& prevPose, const gz::math::Pose3d& currentPose, std::chrono::steady_clock::time_point& prevTime, gz::math::Vector3d& angularVelocity);
+  void computeLinearVel(const gz::math::Pose3d& prevPose, const gz::math::Pose3d& currentPose, const double dt, gz::math::Vector3d& linearVelocity);
+  void computeAngularVel(const gz::math::Pose3d& prevPose, const gz::math::Pose3d& currentPose, const double det, gz::math::Vector3d& angularVelocity);
+
+
+  void fixActorHeight(const hunav_msgs::msg::Agent& ag, gz::math::Pose3d& p);
 
   rclcpp::Node::SharedPtr rosnode_;
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr ros_test_pub_;
@@ -126,8 +131,8 @@ private:
   //::gz::transport::Node gz_node;
 
   /// ROS Services
-  //rclcpp::Client<hunav_msgs::srv::ComputeAgents>::SharedPtr rosSrvClient_;
-  rclcpp::Client<hunav_msgs::srv::MoveAgent>::SharedPtr rosSrvClient_;
+  rclcpp::Client<hunav_msgs::srv::ComputeAgents>::SharedPtr rosSrvClient_;
+  //rclcpp::Client<hunav_msgs::srv::MoveAgent>::SharedPtr rosSrvClient_;
   rclcpp::Client<hunav_msgs::srv::GetAgents>::SharedPtr rosSrvGetAgentsClient_;
   rclcpp::Client<hunav_msgs::srv::ResetAgents>::SharedPtr rosSrvResetClient_;
 
@@ -138,18 +143,21 @@ private:
   hunav_msgs::msg::Agent robotAgent_;
   hunav_msgs::msg::Agent initRobotAgent_;
   std::chrono::steady_clock::time_point robotLastTime_;
+  rclcpp::Time rosRobotLastTime_;
   std::unordered_map<gz::sim::Entity, hunav_msgs::msg::Agent> pedestrians_;
   hunav_msgs::msg::Agents initPedestrians_;
   std::chrono::steady_clock::time_point pedLastTime_;
+  rclcpp::Time rosPedLastTime_;
 
-  /// Gazebo Fortress Entities
-  gz::sim::Entity actorEntity_;
-  std::string actorName_;
-  hunav_msgs::msg::Agent humanAgent_;
+  /// Gazebo Entities
+  gz::sim::Entity worldEntity_;
   sdf::ElementPtr sdf_;
+  bool firstObstaclePrint_{true};
 
   /// Simulation Info
-  std::chrono::steady_clock::time_point lastUpdate_;
+  //std::chrono::steady_clock::time_point lastUpdate_;
+  std::chrono::steady_clock::duration lastUpdate_;
+  rclcpp::Time rosLastUpdate_;
   /// \brief Time of the last update.
   //gz::common::Time lastUpdate_;
   //rclcpp::Time rostime_;
@@ -213,4 +221,4 @@ private:
 
 
 };
-
+//#endif

@@ -25,7 +25,7 @@
 #include <sstream>
 #include <cmath>
 
-#include <hunav_gazebo_fortress_wrapper/HuNavActorPlugin_fortress.h>
+#include <hunav_gazebo_harmonic_wrapper/HuNavActorPlugin_harmonic.h>
 #include <gz/plugin/Register.hh>
 #include <gz/math/Angle.hh>
 #include <gz/plugin/RegisterMore.hh>
@@ -49,16 +49,16 @@
 using namespace std::chrono_literals;
 
 /////////////////////////////////////////////////
-HuNavActorPluginIGN::HuNavActorPluginIGN()
+HuNavActorPlugin::HuNavActorPlugin()
 {
 }
 
-HuNavActorPluginIGN::~HuNavActorPluginIGN()
+HuNavActorPlugin::~HuNavActorPlugin()
 {
 }
 
 /////////////////////////////////////////////////
-void HuNavActorPluginIGN::Configure(const gz::sim::Entity& _entity, const std::shared_ptr<const sdf::Element>& _sdf,
+void HuNavActorPlugin::Configure(const gz::sim::Entity& _entity, const std::shared_ptr<const sdf::Element>& _sdf,
                             gz::sim::EntityComponentManager& _ecm, gz::sim::EventManager& _eventMgr)
 {
   
@@ -206,7 +206,7 @@ void HuNavActorPluginIGN::Configure(const gz::sim::Entity& _entity, const std::s
     rclcpp::shutdown();
     return;
   }
-  gzmsg << "Plugin HuNavPluginIGN configured!!!!!!!!!!!!!!!" << std::endl;
+  gzmsg << "Plugin HuNavActorPlugin configured!!!!!!!!!!!!!!!" << std::endl;
 }
 
 
@@ -218,7 +218,7 @@ void HuNavActorPluginIGN::Configure(const gz::sim::Entity& _entity, const std::s
  * @brief initialize the robot status
  * @param _ecm EntityComponentManager
  */
-void HuNavActorPluginIGN::initializeRobot(gz::sim::EntityComponentManager& _ecm)
+void HuNavActorPlugin::initializeRobot(gz::sim::EntityComponentManager& _ecm)
 {
   //RCLCPP_INFO(this->rosnode_->get_logger(), "Initializing robot...");
   gzmsg << "Initializing robot..." << std::endl;
@@ -272,7 +272,7 @@ void HuNavActorPluginIGN::initializeRobot(gz::sim::EntityComponentManager& _ecm)
  * @brief Initialize the agents status from the WorldGenerator
  * @param _ecm EntityComponentManager
  */
-void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm)
+void HuNavActorPlugin::initializeAgents(gz::sim::EntityComponentManager& _ecm)
 {
   //RCLCPP_INFO(rosnode->get_logger(), "Initializing agents...");
   gzmsg << "Initializing agents..." << std::endl;
@@ -559,7 +559,7 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
 //  * @brief Get the closest obstacle for each pedestrian
 //  * @param _ecm EntityComponentManager
 //  */
-// void HuNavActorPluginIGN::getObstacles(const gz::sim::EntityComponentManager& _ecm)
+// void HuNavActorPlugin::getObstacles(const gz::sim::EntityComponentManager& _ecm)
 // {
 
 //   //for(auto const& [agentEntity, agent] : pedestrians_)
@@ -703,7 +703,7 @@ void HuNavActorPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm
  * @brief Get the closest obstacle for each pedestrian
  * @param _ecm EntityComponentManager
  */
-void HuNavActorPluginIGN::getHumanObstacles(const gz::sim::EntityComponentManager& _ecm)
+void HuNavActorPlugin::getHumanObstacles(const gz::sim::EntityComponentManager& _ecm)
 {
   
   double minDist = 10000.0;
@@ -844,7 +844,7 @@ void HuNavActorPluginIGN::getHumanObstacles(const gz::sim::EntityComponentManage
  * @param _ecm The EntityComponentManager
  * @return true if the robot state was successfully retrieved
  */
-bool HuNavActorPluginIGN::getRobotState(const gz::sim::EntityComponentManager& _ecm)
+bool HuNavActorPlugin::getRobotState(const gz::sim::EntityComponentManager& _ecm)
 {
   // this method is working
   // auto pose1 = _ecm.Component<gz::sim::components::Pose>(robotEntity_);
@@ -914,7 +914,7 @@ bool HuNavActorPluginIGN::getRobotState(const gz::sim::EntityComponentManager& _
  * @param _ecm EntityComponentManager
  * @return true if the agent status was successfully retrieved
  */
-bool HuNavActorPluginIGN::getPedestrianStates(const gz::sim::EntityComponentManager& _ecm)
+bool HuNavActorPlugin::getPedestrianStates(const gz::sim::EntityComponentManager& _ecm)
 {
   //for (unsigned int i = 0; i < pedestrians_.size(); ++i)
   for (auto& [pedEntity, pedAgent] : pedestrians_)
@@ -1003,7 +1003,7 @@ bool HuNavActorPluginIGN::getPedestrianStates(const gz::sim::EntityComponentMana
  * @param _ecm EntityComponentManager
  * @return true if the agent status was successfully retrieved
  */
-bool HuNavActorPluginIGN::getHumanState(const gz::sim::EntityComponentManager& _ecm)
+bool HuNavActorPlugin::getHumanState(const gz::sim::EntityComponentManager& _ecm)
 {
   gz::math::Pose3d pose = worldPose(actorEntity_, _ecm);
 
@@ -1084,7 +1084,7 @@ bool HuNavActorPluginIGN::getHumanState(const gz::sim::EntityComponentManager& _
 
 
 
-void HuNavActorPluginIGN::computeLinearVel(gz::math::Pose3d& prevPose, const gz::math::Pose3d& currentPose, std::chrono::steady_clock::time_point& prevTime, gz::math::Vector3d& linearVelocity)
+void HuNavActorPlugin::computeLinearVel(gz::math::Pose3d& prevPose, const gz::math::Pose3d& currentPose, std::chrono::steady_clock::time_point& prevTime, gz::math::Vector3d& linearVelocity)
 {
   // Get current time
   auto currentTime = std::chrono::steady_clock::now();
@@ -1104,7 +1104,7 @@ void HuNavActorPluginIGN::computeLinearVel(gz::math::Pose3d& prevPose, const gz:
   prevTime = currentTime;
 }
 
-void HuNavActorPluginIGN::computeAngularVel(gz::math::Pose3d& prevPose, const gz::math::Pose3d& currentPose, std::chrono::steady_clock::time_point& prevTime, gz::math::Vector3d& angularVelocity)
+void HuNavActorPlugin::computeAngularVel(gz::math::Pose3d& prevPose, const gz::math::Pose3d& currentPose, std::chrono::steady_clock::time_point& prevTime, gz::math::Vector3d& angularVelocity)
 {
   // Get current time
   auto currentTime = std::chrono::steady_clock::now();
@@ -1130,7 +1130,7 @@ void HuNavActorPluginIGN::computeAngularVel(gz::math::Pose3d& prevPose, const gz
 
 
 
-// void HuNavPluginIGN::updateGazeboPedestrians(gz::sim::EntityComponentManager& _ecm, const gz::sim::UpdateInfo& /*_info*/, const hunav_msgs::msg::Agent& _agent)
+// void HuNavActorPlugin::updateGazeboPedestrians(gz::sim::EntityComponentManager& _ecm, const gz::sim::UpdateInfo& /*_info*/, const hunav_msgs::msg::Agent& _agent)
 // {
 //   // if (goalReceived == false)
 //   // {
@@ -1374,7 +1374,7 @@ void HuNavActorPluginIGN::computeAngularVel(gz::math::Pose3d& prevPose, const gz
 // }
 
 
-void HuNavActorPluginIGN::updateGazeboHuman(gz::sim::EntityComponentManager& _ecm, const gz::sim::UpdateInfo& /*_info*/, const hunav_msgs::msg::Agent& _agent)
+void HuNavActorPlugin::updateGazeboHuman(gz::sim::EntityComponentManager& _ecm, const gz::sim::UpdateInfo& /*_info*/, const hunav_msgs::msg::Agent& _agent)
 {
   // if (goalReceived == false)
   // {
@@ -1530,7 +1530,7 @@ void HuNavActorPluginIGN::updateGazeboHuman(gz::sim::EntityComponentManager& _ec
  * @param _info UpdateInfo
  * @param _ecm EntityComponentManager
  */
-void HuNavActorPluginIGN::PreUpdate(const gz::sim::UpdateInfo& _info, gz::sim::EntityComponentManager& _ecm)
+void HuNavActorPlugin::PreUpdate(const gz::sim::UpdateInfo& _info, gz::sim::EntityComponentManager& _ecm)
 {
   //(void)_info;
   //(void)_ecm;
@@ -1545,7 +1545,7 @@ void HuNavActorPluginIGN::PreUpdate(const gz::sim::UpdateInfo& _info, gz::sim::E
   // msg.data = st;
   // this->ros_test_pub_->publish(msg);
 
-  GZ_PROFILE("HuNavActorPluginIGN::PreUpdate");
+  GZ_PROFILE("HuNavActorPlugin::PreUpdate");
 
   if (_info.paused)
     return;
@@ -1680,6 +1680,6 @@ void HuNavActorPluginIGN::PreUpdate(const gz::sim::UpdateInfo& _info, gz::sim::E
 
 
 
-GZ_ADD_PLUGIN(HuNavActorPluginIGN, gz::sim::System, HuNavActorPluginIGN::ISystemConfigure, HuNavActorPluginIGN::ISystemPreUpdate/*, HuNavPluginIGN::ISystemPostUpdate, HuNavPluginIGN::ISystemReset*/)
+GZ_ADD_PLUGIN(HuNavActorPlugin, gz::sim::System, HuNavActorPlugin::ISystemConfigure, HuNavActorPlugin::ISystemPreUpdate/*, HuNavActorPlugin::ISystemPostUpdate, HuNavActorPlugin::ISystemReset*/)
 
-GZ_ADD_PLUGIN_ALIAS(HuNavActorPluginIGN, "HuNavActorPluginIGN")
+GZ_ADD_PLUGIN_ALIAS(HuNavActorPlugin, "HuNavActorPlugin")

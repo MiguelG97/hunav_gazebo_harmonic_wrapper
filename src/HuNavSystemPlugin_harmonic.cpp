@@ -1,6 +1,6 @@
 /***********************************************************************/
 /**                                                                    */
-/** HuNavSystemPlugin_fortress.cpp                                     */
+/** HuNavSystemPlugin_harmonic.cpp                                     */
 /**                                                                    */
 /** Copyright (c) 2025, Service Robotics Lab (SRL).                    */
 /**                     http://robotics.upo.es                         */
@@ -25,7 +25,7 @@
 #include <sstream>
 #include <cmath>
 
-#include <hunav_gazebo_fortress_wrapper/HuNavSystemPlugin_fortress.h>
+#include <hunav_gazebo_harmonic_wrapper/HuNavSystemPlugin_harmonic.h>
 #include <gz/plugin/Register.hh>
 #include <gz/math/Angle.hh>
 #include <gz/plugin/RegisterMore.hh>
@@ -60,16 +60,16 @@ namespace gz::sim::GZ_SIM_VERSION_NAMESPACE::traits {
 using namespace std::chrono_literals;
 
 /////////////////////////////////////////////////
-HuNavSystemPluginIGN::HuNavSystemPluginIGN()
+HuNavSystemPlugin::HuNavSystemPlugin()
 {
 }
 
-HuNavSystemPluginIGN::~HuNavSystemPluginIGN()
+HuNavSystemPlugin::~HuNavSystemPlugin()
 {
 }
 
 /////////////////////////////////////////////////
-void HuNavSystemPluginIGN::Configure(const gz::sim::Entity& _entity, const std::shared_ptr<const sdf::Element>& _sdf,
+void HuNavSystemPlugin::Configure(const gz::sim::Entity& _entity, const std::shared_ptr<const sdf::Element>& _sdf,
                             gz::sim::EntityComponentManager& _ecm, gz::sim::EventManager& _eventMgr)
 {
   
@@ -215,7 +215,7 @@ void HuNavSystemPluginIGN::Configure(const gz::sim::Entity& _entity, const std::
     rclcpp::shutdown();
     return;
   }
-  gzmsg << "Plugin HuNavPluginIGN configured!!!!!!!!!!!!!!!" << std::endl;
+  gzmsg << "Plugin HuNavSystemPlugin configured!!!!!!!!!!!!!!!" << std::endl;
 }
 
 
@@ -227,7 +227,7 @@ void HuNavSystemPluginIGN::Configure(const gz::sim::Entity& _entity, const std::
  * @brief initialize the robot status
  * @param _ecm EntityComponentManager
  */
-void HuNavSystemPluginIGN::initializeRobot(gz::sim::EntityComponentManager& _ecm)
+void HuNavSystemPlugin::initializeRobot(gz::sim::EntityComponentManager& _ecm)
 {
   //RCLCPP_INFO(this->rosnode_->get_logger(), "Initializing robot...");
   gzmsg << "Initializing robot..." << std::endl;
@@ -282,7 +282,7 @@ void HuNavSystemPluginIGN::initializeRobot(gz::sim::EntityComponentManager& _ecm
  * @brief Initialize the agents status from the WorldGenerator
  * @param _ecm EntityComponentManager
  */
-void HuNavSystemPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ecm)
+void HuNavSystemPlugin::initializeAgents(gz::sim::EntityComponentManager& _ecm)
 {
   //RCLCPP_INFO(rosnode->get_logger(), "Initializing agents...");
   gzmsg << "Initializing agents..." << std::endl;
@@ -604,7 +604,7 @@ void HuNavSystemPluginIGN::initializeAgents(gz::sim::EntityComponentManager& _ec
  * @brief Get the closest obstacle for each pedestrian
  * @param _ecm EntityComponentManager
  */
-void HuNavSystemPluginIGN::getObstacles(const gz::sim::EntityComponentManager& _ecm)
+void HuNavSystemPlugin::getObstacles(const gz::sim::EntityComponentManager& _ecm)
 {
 
   //for(auto const& [agentEntity, agent] : pedestrians_)
@@ -779,7 +779,7 @@ void HuNavSystemPluginIGN::getObstacles(const gz::sim::EntityComponentManager& _
  * @param _ecm The EntityComponentManager
  * @return true if the robot state was successfully retrieved
  */
-bool HuNavSystemPluginIGN::getRobotState(const gz::sim::EntityComponentManager& _ecm, double _dt)
+bool HuNavSystemPlugin::getRobotState(const gz::sim::EntityComponentManager& _ecm, double _dt)
 {
   // Robot model should have a WorldPose component
   gz::math::Pose3d pose = worldPose(robotEntity_, _ecm);
@@ -843,7 +843,7 @@ bool HuNavSystemPluginIGN::getRobotState(const gz::sim::EntityComponentManager& 
  * @param _ecm EntityComponentManager
  * @return true if the agent status was successfully retrieved
  */
-bool HuNavSystemPluginIGN::getPedestrianStates(const gz::sim::EntityComponentManager& _ecm, double _dt)
+bool HuNavSystemPlugin::getPedestrianStates(const gz::sim::EntityComponentManager& _ecm, double _dt)
 {
   //for (unsigned int i = 0; i < pedestrians_.size(); ++i)
   for (auto& [pedEntity, pedAgent] : pedestrians_)
@@ -943,7 +943,7 @@ bool HuNavSystemPluginIGN::getPedestrianStates(const gz::sim::EntityComponentMan
 
 
 
-void HuNavSystemPluginIGN::computeLinearVel(const gz::math::Pose3d& prevPose, const gz::math::Pose3d& currentPose, const double dt, gz::math::Vector3d& linearVelocity)
+void HuNavSystemPlugin::computeLinearVel(const gz::math::Pose3d& prevPose, const gz::math::Pose3d& currentPose, const double dt, gz::math::Vector3d& linearVelocity)
 {
   // Get current time
   // auto currentTime = std::chrono::steady_clock::now();
@@ -965,7 +965,7 @@ void HuNavSystemPluginIGN::computeLinearVel(const gz::math::Pose3d& prevPose, co
 }
 
 
-void HuNavSystemPluginIGN::computeAngularVel(const gz::math::Pose3d& prevPose, const gz::math::Pose3d& currentPose, const double dt, gz::math::Vector3d& angularVelocity)
+void HuNavSystemPlugin::computeAngularVel(const gz::math::Pose3d& prevPose, const gz::math::Pose3d& currentPose, const double dt, gz::math::Vector3d& angularVelocity)
 {
   // Get current time
   // auto currentTime = std::chrono::steady_clock::now();
@@ -990,7 +990,7 @@ void HuNavSystemPluginIGN::computeAngularVel(const gz::math::Pose3d& prevPose, c
 
 
 
-void HuNavSystemPluginIGN::fixActorHeight(const hunav_msgs::msg::Agent& ag, gz::math::Pose3d& actorPose)
+void HuNavSystemPlugin::fixActorHeight(const hunav_msgs::msg::Agent& ag, gz::math::Pose3d& actorPose)
 {
   actorPose.Pos().Z(0.35);
   // switch (ag.skin)
@@ -1035,7 +1035,7 @@ void HuNavSystemPluginIGN::fixActorHeight(const hunav_msgs::msg::Agent& ag, gz::
 
 
 
-void HuNavSystemPluginIGN::updateGazeboPedestrians(gz::sim::EntityComponentManager& _ecm, const gz::sim::UpdateInfo& /*_info*/, const hunav_msgs::msg::Agents& _agents)
+void HuNavSystemPlugin::updateGazeboPedestrians(gz::sim::EntityComponentManager& _ecm, const gz::sim::UpdateInfo& /*_info*/, const hunav_msgs::msg::Agents& _agents)
 {
   // if (goalReceived == false)
   // {
@@ -1245,7 +1245,7 @@ void HuNavSystemPluginIGN::updateGazeboPedestrians(gz::sim::EntityComponentManag
  * @param _info UpdateInfo
  * @param _ecm EntityComponentManager
  */
-void HuNavSystemPluginIGN::PreUpdate(const gz::sim::UpdateInfo& _info, gz::sim::EntityComponentManager& _ecm)
+void HuNavSystemPlugin::PreUpdate(const gz::sim::UpdateInfo& _info, gz::sim::EntityComponentManager& _ecm)
 {
   //(void)_info;
   //(void)_ecm;
@@ -1260,7 +1260,7 @@ void HuNavSystemPluginIGN::PreUpdate(const gz::sim::UpdateInfo& _info, gz::sim::
   // msg.data = st;
   // this->ros_test_pub_->publish(msg);
 
-  //GZ_PROFILE("HuNavSystemPluginIGN::PreUpdate");
+  //GZ_PROFILE("HuNavSystemPlugin::PreUpdate");
 
   counter_++;
 
@@ -1399,6 +1399,6 @@ void HuNavSystemPluginIGN::PreUpdate(const gz::sim::UpdateInfo& _info, gz::sim::
 
 
 
-GZ_ADD_PLUGIN(HuNavSystemPluginIGN, gz::sim::System, HuNavSystemPluginIGN::ISystemConfigure, HuNavSystemPluginIGN::ISystemPreUpdate/*, HuNavPluginIGN::ISystemPostUpdate, HuNavPluginIGN::ISystemReset*/)
+GZ_ADD_PLUGIN(HuNavSystemPlugin, gz::sim::System, HuNavSystemPlugin::ISystemConfigure, HuNavSystemPlugin::ISystemPreUpdate/*, HuNavSystemPlugin::ISystemPostUpdate, HuNavSystemPlugin::ISystemReset*/)
 
-GZ_ADD_PLUGIN_ALIAS(HuNavSystemPluginIGN, "HuNavSystemPluginIGN")
+GZ_ADD_PLUGIN_ALIAS(HuNavSystemPlugin, "HuNavSystemPlugin")

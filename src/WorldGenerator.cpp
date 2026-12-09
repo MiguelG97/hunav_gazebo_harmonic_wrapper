@@ -17,7 +17,7 @@
 /**                                                                    */
 /***********************************************************************/
 
-#include "hunav_gazebo_fortress_wrapper/WorldGenerator.hpp"
+#include "hunav_gazebo_harmonic_wrapper/WorldGenerator.hpp"
 //#include <ament_index_cpp/get_package_prefix.hpp>
 //#include <ament_index_cpp/get_package_share_directory.hpp>
 
@@ -30,7 +30,7 @@ using namespace std::chrono_literals;
 using std::placeholders::_1;
 using std::placeholders::_2;
 
-WorldGenerator::WorldGenerator() : Node("hunav_gz_fortress_world_generator")
+WorldGenerator::WorldGenerator() : Node("hunav_gz_harmonic_world_generator")
 {
   // fill with the names of agent parameters
   params_ = { ".id",
@@ -553,7 +553,7 @@ bool WorldGenerator::writeActors(tinyxml2::XMLDocument &doc)
 
     //Noé - overwrite the animation model for the moment
     pFilename1->SetText(std::string("https://fuel.gazebosim.org/1.0/Mingfei/models/actor/tip/files/meshes/walk.dae").c_str());
-    //pFilename1->SetText("/home/hunavsim_ws/src/hunav_gazebo_fortress_wrapper/worlds/models/07_01-walk.bvh");
+    //pFilename1->SetText("/home/hunavsim_ws/src/hunav_gazebo_harmonic_wrapper/worlds/models/07_01-walk.bvh");
 
     // animation - scale
     tinyxml2::XMLElement* pScale1 = doc.NewElement("scale");
@@ -684,15 +684,15 @@ bool WorldGenerator::writeActors(tinyxml2::XMLDocument &doc)
 
 bool WorldGenerator::writeHuNavPlugin(tinyxml2::XMLDocument &doc, int position)
 {
-  std::string filename = "libHuNavActorPluginIGN.so";
-  std::string name = "HuNavActorPluginIGN";
+  std::string filename = "libHuNavActorPlugin.so";
+  std::string name = "HuNavActorPlugin";
   // 0 -> world plugin
   // 1 -> last actor plugin
   // 2 -> all actors plugin
   if(position == 0)
   {
-    filename= "libHuNavSystemPluginIGN.so";
-    name = "HuNavSystemPluginIGN";
+    filename= "libHuNavSystemPlugin.so";
+    name = "HuNavSystemPlugin";
   }
 
   // CREATE PLUGIN TAG 

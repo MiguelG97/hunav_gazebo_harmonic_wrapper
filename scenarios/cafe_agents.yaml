@@ -1,7 +1,7 @@
 hunav_loader:
   ros__parameters:
     yaml_base_name: cafe_agents
-    simulator: Gazebo Fortress
+    simulator: Gazebo Harmonic
     map: cafe
     publish_people: true
     global_goals:

@@ -1,41 +1,65 @@
-# hunav_gazebo_fortress_wrapper
+# hunav_gazebo_harmonic_wrapper
 
 **This is a work in progress version**
 
-Wrapper to use [HuNavSim](https://github.com/robotics-upo/hunav_sim) with the simulator Gazebo Fortress and ROS 2 Humble.
+Wrapper to use [HuNavSim](https://github.com/robotics-upo/hunav_sim) with the simulator Gazebo Harmonic and ROS 2 Jazzy.
+
+It is a port of [hunav_gazebo_fortress_wrapper](https://github.com/robotics-upo/hunav_gazebo_fortress_wrapper) (branch `v2.0`) to the Gazebo Harmonic API.
 
 ## Wrapper functioning
 
 The wrapper is based on two components:
 
-* The *hunav_gazebo_world_generator* node. It is in charge of reading the simulation configuration parameters (human agents parameters) from the *hunav_loader* node, and the base Gazebo world file. With these parameters, the node modifies the base world file and includes the indicated human agents and the Gazebo plugin to control them (HuNavPlugin).
+- The _hunav_gazebo_world_generator_ node. It is in charge of reading the simulation configuration parameters (human agents parameters) from the _hunav_loader_ node, and the base Gazebo world file. With these parameters, the node modifies the base world file and includes the indicated human agents and the Gazebo plugin to control them (HuNavSystemPlugin).
 
-* The *HuNavPlugin* is a Gazebo plugin in charge of interacting with the HuNavSim to control the human movements. This interaction is performed through ROS2 services. 
+- The _HuNavSystemPlugin_ is a Gazebo system plugin in charge of interacting with the HuNavSim to control the human movements. This interaction is performed through ROS 2 services.
 
+## Requirements
 
-## Generator parameters
+- Ubuntu 24.04
+- ROS 2 Jazzy
+- Gazebo Harmonic (gz-sim 8), through the ROS vendor packages `gz_sim_vendor` and `gz_plugin_vendor`
+- `ros_gz_sim` (_sudo apt install ros-jazzy-ros-gz_)
+- [hunav_sim](https://github.com/robotics-upo/hunav_sim) (branch `v2.0`), which needs:
+  - [lightsfm](https://github.com/robotics-upo/lightsfm), installed from source. On a clean machine it needs Boost first (_sudo apt install libboost-dev_).
+  - `people_msgs`, built from source if it is not released for your distro (branch `ros2` of [wg-perception/people](https://github.com/wg-perception/people)).
 
-The *hunav_gazebo_world_generator* node has these parameters:
+## Compilation
 
-*  ```gazebo_world_file```. Name of the base Gazebo world file. This world should contain the static models (obstacles, rooms, furniture, etc). The human agents will be added automatically to this world. The world files must be placed inside the directory *worlds*.  
- 
+This is a ROS 2 package, so it must be placed inside a ROS 2 workspace next to `hunav_sim` and compiled through the regular colcon tool:
 
-### Plugin params
+```sh
+rosdep install --from-paths src --ignore-src -y
+colcon build --packages-up-to hunav_gazebo_harmonic_wrapper
+```
 
-The plugin parameters are read as ROS2 parameters also by the *hunav_gazebo_world_generator* node, which is in charge of adding the plugin to the Gazebo world file.
+## Example launching
 
-*  ```update_rate```. Update rate (Hz) of the plugin proccess.
-*  ```robot_name```. Name of the Gazebo model corresponding to the robot that will be spawned.
-*  ```use_gazebo_obs```. If True, the closest obstacle for each agent will be computed and added to the agent features (Default: True).
-* ```global_frame_to_publish```. Coordinate frame in which the pedestrian positions are provided.
-* ```use_navgoal_to_start```. Boolean to indicate whether the plugin must wait for the robot to receive a navigation goal to start the movement of the human agents (Default: False).  
-* * ```navgoal_topic```. Name topic in which the robot navigation goal will be received. The message must be type *geometry_msgs/msg/PoseStamped*. This parameter is used only if the parameter ```use_navgoal_to_start``` is True. (Default: */goal_pose*).
-* ```ignore_models```. List of the Gazebo models than must be ignored by the pedestrians like the ground plane.
+- Gazebo world of a café with a static actor (_Paco_) playing the role of the robot:
 
-An example snippet of the HuNavPlugin which is automatically inserted in the world file:
+```sh
+ros2 launch hunav_gazebo_harmonic_wrapper simulation_harmonic.launch.py
+```
+
+- The agents are defined in `scenarios/cafe_agents.yaml`. Another world and scenario can be selected with the launch arguments `environment_name` (a world file in _worlds_, without the extension) and `configuration_file` (a file in _scenarios_).
+
+## Launch parameters
+
+The plugin parameters are read as ROS 2 parameters by the _hunav_gazebo_world_generator_ node, which is in charge of adding the plugin to the Gazebo world file.
+
+- `update_rate`. Update rate (Hz) of the plugin process.
+- `robot_name`. Name of the Gazebo model corresponding to the robot that will be spawned.
+- `use_gazebo_obs`. If True, the closest obstacle for each agent will be computed and added to the agent features (Default: True).
+- `global_frame_to_publish`. Coordinate frame in which the pedestrian positions are provided.
+- `use_navgoal_to_start`. Boolean to indicate whether the plugin must wait for the robot to receive a navigation goal to start the movement of the human agents (Default: False).
+  - `navgoal_topic`. Name of the topic in which the robot navigation goal will be received. The message must be type _geometry_msgs/msg/PoseStamped_. This parameter is used only if the parameter `use_navgoal_to_start` is True. (Default: _/goal_pose_).
+- `ignore_models`. List of the Gazebo models that must be ignored by the pedestrians, like the ground plane.
+- `plugin_position`. Where the plugin is inserted: 0, world plugin (Default). 1 and 2 use the actor plugin, which is not built yet.
+
+An example snippet of the HuNavSystemPlugin which is automatically inserted in the world file:
 
 ```xml
-<plugin filename="libHuNavSystemPluginIGN.so" name="HuNavSystemPluginIGN">
+<plugin filename="libHuNavSystemPlugin.so" name="HuNavSystemPlugin">
     <update_rate>100.0</update_rate>
     <robot_name>robot</robot_name>
     <use_gazebo_obs>True</use_gazebo_obs>
@@ -49,38 +73,23 @@ An example snippet of the HuNavPlugin which is automatically inserted in the wor
 </plugin>
 ```
 
-## Dependencies
+## Changes from the Fortress wrapper
 
-* The HuNavSim: https://github.com/robotics-upo/hunav_sim
-* The Gazebo Fortress (Ignition Gazebo 6)  
-* The ROS package ros_gz (*sudo apt install ros-humble-ros-gz*)
+- Gazebo libraries through the Jazzy vendor packages, and C++17.
+- `ign*` / `ignition::` names moved to `gz*` / `gz::`, and the Harmonic system plugin names in the generated world (`gz-sim-*-system`, render engine `ogre2`).
+- The launch file adds the plugin to `GZ_SIM_SYSTEM_PLUGIN_PATH`, and its defaults point at the café world and scenario.
+- The agents' requests to the agent manager are stamped with simulation time. With wall time, the agents walked off in a straight diagonal line.
+- Package, files and plugins renamed from _fortress_ / _IGN_ to _harmonic_.
 
-## Compilation
+## Known limitations
 
-* This is a ROS2 package so it must be placed inside a ROS2 workspace and compiled through the regular colcon tool. 
-```sh
-colcon build --packages-select hunav_gazebo_fortress_wrapper
-```
-
-## Example launching
-
-* Example of a Gazebo world of a café with a static actor playing the role of the robot:
-```sh
-ros2 launch hunav_gazebo_fortress_wrapper cafe_fortress_test.launch.py
-```
-* You can modify the hunav agents spawned by modifiying the agents' configuration file in:
-  ```[your_workspace]/src/hunav_sim/hunav_agent_manager/config/agents.yaml```
-     
-* If you prefer to create the agents' configuration file by using the GUI, you can do it by launching:
-```sh
-ros2 launch hunav_rviz2_panel hunav_rviz2_launch.py
-```
+- Only the world plugin (`HuNavSystemPlugin`) is built. The actor plugin (`HuNavActorPlugin`) is ported to the new names but not built, as in the Fortress wrapper.
+- The world generator uses a fixed walking animation from Gazebo Fuel.
+- Tested with the café example only: the agent walks between its goals with the walking animation. The agent behaviours near a moving robot and `hunav_evaluator` are not tested yet.
+- `simulator: Gazebo Harmonic` in the scenario files needs a `hunav_sim` version that includes the "Gazebo Harmonic" simulator option.
 
 ## ToDos
 
 - [ ] Fix the path to find the animation models and activate the change of animation.
 - [ ] Prepare different environment with a robot navigating in ROS 2.
-- [ ] Provide a container to deploy the system. 
-
-
-
+- [ ] Provide a container to deploy the system.

@@ -33,14 +33,14 @@ def generate_launch_description():
     
     # world base file
     world_file = PathJoinSubstitution([
-        FindPackageShare('hunav_gazebo_fortress_wrapper'),
+        FindPackageShare('hunav_gazebo_harmonic_wrapper'),
         'worlds',
         PythonExpression(["'", LaunchConfiguration('environment_name'), ".sdf'"])
     ])
 
     # agent configuration file
     agent_conf_file = PathJoinSubstitution([
-        FindPackageShare('hunav_gazebo_fortress_wrapper'),
+        FindPackageShare('hunav_gazebo_harmonic_wrapper'),
         'scenarios',
         LaunchConfiguration('configuration_file')
     ])
@@ -58,7 +58,7 @@ def generate_launch_description():
     # of the package hunav_gazebo_plugin direclty. So we do not need to 
     # indicate the path
     hunav_gazebo_worldgen_node = Node(
-        package='hunav_gazebo_fortress_wrapper',
+        package='hunav_gazebo_harmonic_wrapper',
         executable='hunav_gazebo_world_generator',
         output='screen',
         parameters=[{'base_world': world_file},
@@ -90,7 +90,7 @@ def generate_launch_description():
     # Add models to gazebo path
     # we have in that directory the models and animations
     my_gazebo_models = PathJoinSubstitution([
-        FindPackageShare('hunav_gazebo_fortress_wrapper'),
+        FindPackageShare('hunav_gazebo_harmonic_wrapper'),
         'worlds',
     ])
     
@@ -101,7 +101,7 @@ def generate_launch_description():
     # The generated world names the HuNav plugin by file name only,
     # so Gazebo has to be told where it is installed
     my_gazebo_plugins = PathJoinSubstitution([
-        FindPackagePrefix('hunav_gazebo_fortress_wrapper'),
+        FindPackagePrefix('hunav_gazebo_harmonic_wrapper'),
         'lib',
     ])
     set_env_gz_plugins = AppendEnvironmentVariable(
@@ -112,7 +112,7 @@ def generate_launch_description():
     # the world generator will create this world
     # in this path
     generated_world = PathJoinSubstitution([
-        FindPackageShare('hunav_gazebo_fortress_wrapper'),
+        FindPackageShare('hunav_gazebo_harmonic_wrapper'),
         'worlds',
         'generatedWorld.sdf'
     ])

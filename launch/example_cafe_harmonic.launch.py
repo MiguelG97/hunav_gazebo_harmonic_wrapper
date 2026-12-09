@@ -32,7 +32,7 @@ def generate_launch_description():
     
     # world base file
     world_file = PathJoinSubstitution([
-        FindPackageShare('hunav_gazebo_fortress_wrapper'),
+        FindPackageShare('hunav_gazebo_harmonic_wrapper'),
         'worlds',
         world_file_name
     ])
@@ -57,7 +57,7 @@ def generate_launch_description():
     # # of the package hunav_gazebo_plugin direclty. So we do not need to 
     # # indicate the path
     # hunav_gazebo_worldgen_node = Node(
-    #     package='hunav_gazebo_fortress_wrapper',
+    #     package='hunav_gazebo_harmonic_wrapper',
     #     executable='hunav_gazebo_world_generator',
     #     output='screen',
     #     parameters=[{'base_world': world_file},
@@ -87,7 +87,7 @@ def generate_launch_description():
 
     # Add models to gazebo path
     my_gazebo_models = PathJoinSubstitution([
-        FindPackageShare('hunav_gazebo_fortress_wrapper'),
+        FindPackageShare('hunav_gazebo_harmonic_wrapper'),
         'models',
     ])
     set_env_gz_resources = AppendEnvironmentVariable(
@@ -96,7 +96,7 @@ def generate_launch_description():
     
     # Add plugin to gazebo path
     my_gazebo_plugins = PathJoinSubstitution([
-        FindPackageShare('hunav_gazebo_fortress_wrapper'),
+        FindPackageShare('hunav_gazebo_harmonic_wrapper'),
         'plugins',
     ])
     set_env_gz_plugins = AppendEnvironmentVariable(
@@ -107,7 +107,7 @@ def generate_launch_description():
     # # the world generator will create this world
     # # in this path
     # generated_world = PathJoinSubstitution([
-    #     FindPackageShare('hunav_gazebo_fortress_wrapper'),
+    #     FindPackageShare('hunav_gazebo_harmonic_wrapper'),
     #     'worlds',
     #     'generatedWorld.sdf'
     # ])
